@@ -5,6 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/database/app_database.dart';
 import '../../core/providers.dart';
+import '../../core/theme/colors.dart';
+import '../../core/theme/spacing.dart';
+import '../vault/vault_page.dart';
 import 'create_contract_sheet.dart';
 
 class ContractsPage extends ConsumerWidget {
@@ -18,6 +21,18 @@ class ContractsPage extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Contracts'),
         actions: [
+          IconButton(
+            tooltip: 'Discipline Vault — stakes at risk',
+            icon: const Icon(Icons.account_balance_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => Scaffold(
+                  appBar: AppBar(title: const Text('Vault')),
+                  body: const VaultPage(),
+                ),
+              ),
+            ),
+          ),
           IconButton(
             tooltip: 'Evaluate all contracts now\n(temporary, until background scheduling exists)',
             icon: const Icon(Icons.play_circle_outline),
@@ -36,26 +51,62 @@ class ContractsPage extends ConsumerWidget {
         error: (err, _) => Center(child: Text('Failed to load contracts: $err')),
         data: (rows) {
           if (rows.isEmpty) {
-            return const Center(
-              child: Padding(
-                padding: EdgeInsets.all(24),
-                child: Text(
-                  'No contracts yet. Tap + to create one — e.g. '
-                  '"Run 5km, 3x/week" with a reward and a penalty.',
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            );
+            return _EmptyState(context: context);
           }
           return ListView.builder(
+            padding: const EdgeInsets.fromLTRB(
+              Spacing.lg,
+              Spacing.lg,
+              Spacing.lg,
+              Spacing.xxl + 56,
+            ),
             itemCount: rows.length,
-            itemBuilder: (context, i) => _ContractTile(contract: rows[i]),
+            itemBuilder: (context, i) => Padding(
+              padding: const EdgeInsets.only(bottom: Spacing.md),
+              child: _ContractTile(contract: rows[i]),
+            ),
           );
         },
       ),
       floatingActionButton: FloatingActionButton(
+        heroTag: 'contractsFab',
         onPressed: () => showCreateContractSheet(context, ref),
         child: const Icon(Icons.add),
+      ),
+    );
+  }
+}
+
+class _EmptyState extends StatelessWidget {
+  final BuildContext context;
+
+  const _EmptyState({required this.context});
+
+  @override
+  Widget build(BuildContext _) {
+    final scheme = Theme.of(context).colorScheme;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(Spacing.xl),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.handshake_outlined, size: 40, color: scheme.onSurfaceVariant),
+            const SizedBox(height: Spacing.lg),
+            Text(
+              'No contracts yet',
+              style: Theme.of(context).textTheme.titleMedium,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: Spacing.sm),
+            Text(
+              'Tap + to create one — e.g. "Run 5km, 3x/week" with a reward '
+              'and a penalty.',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -75,29 +126,34 @@ class _ContractTile extends ConsumerWidget {
     final habitId = (jsonDecode(
       contract.type == ContractType.abstinence ? contract.targetJson : contract.frequencyJson,
     ) as Map<String, dynamic>)['habitId'] as String?;
+    final scheme = Theme.of(context).colorScheme;
 
     return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(Spacing.lg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
                   child: Text(contract.title, style: Theme.of(context).textTheme.titleMedium),
                 ),
+                const SizedBox(width: Spacing.sm),
                 _StatusChip(status: contract.status),
               ],
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 2),
             Text(
               contract.type == ContractType.abstinence ? 'Abstinence contract' : 'Frequency contract',
-              style: Theme.of(context).textTheme.bodySmall,
+              style: Theme.of(context)
+                  .textTheme
+                  .bodySmall
+                  ?.copyWith(color: scheme.onSurfaceVariant),
             ),
             if (habitId != null && contract.status == ContractStatus.active) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: Spacing.md),
               Align(
                 alignment: Alignment.centerRight,
                 child: FilledButton.tonalIcon(
@@ -124,18 +180,23 @@ class _StatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (color, label) = switch (status) {
-      ContractStatus.active => (Colors.blue, 'Active'),
-      ContractStatus.fulfilled => (Colors.green, 'Fulfilled'),
-      ContractStatus.recovering => (Colors.orange, 'Recovering'),
-      ContractStatus.forfeited => (Colors.red, 'Forfeited'),
-      ContractStatus.archived => (Colors.grey, 'Archived'),
-      _ => (Colors.grey, status.name),
+      ContractStatus.active => (Theme.of(context).colorScheme.primary, 'Active'),
+      ContractStatus.fulfilled => (LifeOSColors.success, 'Fulfilled'),
+      ContractStatus.recovering => (LifeOSColors.warning, 'Recovering'),
+      ContractStatus.forfeited => (LifeOSColors.danger, 'Forfeited'),
+      ContractStatus.archived => (LifeOSColors.neutral, 'Archived'),
+      _ => (LifeOSColors.neutral, status.name),
     };
-    return Chip(
-      label: Text(label, style: const TextStyle(color: Colors.white, fontSize: 12)),
-      backgroundColor: color,
-      padding: EdgeInsets.zero,
-      visualDensity: VisualDensity.compact,
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: Spacing.sm, vertical: 4),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.16),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600),
+      ),
     );
   }
 }

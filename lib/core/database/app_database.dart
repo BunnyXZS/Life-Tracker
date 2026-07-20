@@ -27,13 +27,30 @@ part 'app_database.g.dart';
     HabitLogs,
     Rewards,
     Penalties,
+    Accounts,
+    Transactions,
+    Goals,
+    JournalEntries,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onCreate: (m) => m.createAll(),
+        onUpgrade: (m, from, to) async {
+          if (from < 2) {
+            await m.createTable(accounts);
+            await m.createTable(transactions);
+            await m.createTable(goals);
+            await m.createTable(journalEntries);
+          }
+        },
+      );
 
   static QueryExecutor _openConnection() {
     return LazyDatabase(() async {

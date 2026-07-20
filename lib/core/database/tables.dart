@@ -174,6 +174,68 @@ class Penalties extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// A pool of money Finance transactions move in/out of (§6). MVP provisions
+/// a single default account; multi-account UI is a later refinement.
+class Accounts extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+enum TransactionType { income, expense }
+
+/// Finance's own transaction log — the account balance is always derived
+/// by summing these, never stored as a mutable cache (§9's "ledger is
+/// truth" invariant applied to Finance).
+class Transactions extends Table {
+  TextColumn get id => text()();
+  TextColumn get accountId => text().references(Accounts, #id)();
+  TextColumn get type => textEnum<TransactionType>()();
+  IntColumn get amountMinorUnits => integer()();
+  TextColumn get category => text()();
+  TextColumn get note => text().nullable()();
+  DateTimeColumn get timestamp => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+enum GoalHorizon { short, mid, long }
+
+enum GoalStatus { active, achieved, abandoned }
+
+/// A long-horizon target, optionally nested under a parent Goal (§5).
+class Goals extends Table {
+  TextColumn get id => text()();
+  TextColumn get title => text()();
+  TextColumn get horizon => textEnum<GoalHorizon>()();
+  TextColumn get parentGoalId => text().nullable()();
+  TextColumn get targetMetric => text()();
+  RealColumn get targetValue => real()();
+  RealColumn get currentValue => real().withDefault(const Constant(0))();
+  TextColumn get status => textEnum<GoalStatus>()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// A free-text reflective entry (§5). Voice/photo attachments are a later
+/// refinement (§15 — keep large blobs in the file store, not inline here).
+class JournalEntries extends Table {
+  TextColumn get id => text()();
+  DateTimeColumn get timestamp => dateTime().withDefault(currentDateAndTime)();
+  TextColumn get body => text()();
+  TextColumn get mood => text().nullable()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 /// Rebuildable read-model projection of Events for the Life Timeline (§11).
 class TimelineEntries extends Table {
   TextColumn get id => text()();

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/providers.dart';
+import '../core/theme/app_theme.dart';
 import 'home_shell.dart';
 
 class LifeOSApp extends ConsumerStatefulWidget {
@@ -30,12 +31,9 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp> {
 
     return MaterialApp(
       title: 'LifeOS',
-      theme: ThemeData(colorSchemeSeed: Colors.indigo, useMaterial3: true),
-      darkTheme: ThemeData(
-        colorSchemeSeed: Colors.indigo,
-        brightness: Brightness.dark,
-        useMaterial3: true,
-      ),
+      theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
+      themeMode: ThemeMode.dark,
       home: const HomeShell(),
     );
   }

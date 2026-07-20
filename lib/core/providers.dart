@@ -5,8 +5,14 @@ import 'events/event_bus.dart';
 import 'events/event_store.dart';
 import '../modules/contracts/contract_engine.dart';
 import '../modules/contracts/contract_repository.dart';
+import '../modules/finance/finance_repository.dart';
+import '../modules/finance/finance_service.dart';
+import '../modules/goals/goal_repository.dart';
+import '../modules/goals/goal_service.dart';
 import '../modules/habits/habit_repository.dart';
 import '../modules/habits/habit_service.dart';
+import '../modules/journal/journal_repository.dart';
+import '../modules/journal/journal_service.dart';
 import '../modules/timeline/timeline_projector.dart';
 import '../modules/vault/reward_penalty_engine.dart';
 import '../modules/vault/vault_repository.dart';
@@ -74,4 +80,32 @@ final rewardPenaltyEngineProvider = Provider<RewardPenaltyEngine>((ref) {
   engine.start();
   ref.onDispose(engine.dispose);
   return engine;
+});
+
+final financeRepositoryProvider = Provider<FinanceRepository>((ref) {
+  return FinanceRepository(ref.watch(appDatabaseProvider));
+});
+
+final financeServiceProvider = Provider<FinanceService>((ref) {
+  return FinanceService(
+    ref.watch(appDatabaseProvider),
+    ref.watch(eventStoreProvider),
+    ref.watch(financeRepositoryProvider),
+  );
+});
+
+final goalRepositoryProvider = Provider<GoalRepository>((ref) {
+  return GoalRepository(ref.watch(appDatabaseProvider));
+});
+
+final goalServiceProvider = Provider<GoalService>((ref) {
+  return GoalService(ref.watch(appDatabaseProvider), ref.watch(eventStoreProvider));
+});
+
+final journalRepositoryProvider = Provider<JournalRepository>((ref) {
+  return JournalRepository(ref.watch(appDatabaseProvider));
+});
+
+final journalServiceProvider = Provider<JournalService>((ref) {
+  return JournalService(ref.watch(appDatabaseProvider), ref.watch(eventStoreProvider));
 });

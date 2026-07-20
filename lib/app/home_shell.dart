@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 
 import '../modules/contracts/contracts_page.dart';
+import '../modules/finance/finance_page.dart';
+import '../modules/goals/goals_page.dart';
+import '../modules/journal/journal_page.dart';
 import '../modules/timeline/timeline_page.dart';
-import '../modules/vault/vault_page.dart';
 
-/// Phase 1 navigation shell: Contracts (the core loop), Timeline (the
-/// historical record), Vault (stakes at risk). See docs/ARCHITECTURE.md §14.
+/// Phase 2 navigation shell: Contracts (the core loop), Timeline (the
+/// historical record), Finance, Goals, Journal. Vault is folded into the
+/// Contracts app bar rather than given its own tab — it's small and
+/// tightly coupled to contract stakes. See docs/ARCHITECTURE.md §14.
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
 
@@ -19,28 +23,57 @@ class _HomeShellState extends State<HomeShell> {
   static const _pages = [
     ContractsPage(),
     _ScaffoldedPage(title: 'Timeline', child: TimelinePage()),
-    _ScaffoldedPage(title: 'Vault', child: VaultPage()),
+    FinancePage(),
+    GoalsPage(),
+    JournalPage(),
   ];
 
   @override
   Widget build(BuildContext context) {
+    final outline = Theme.of(context).colorScheme.outline;
     return Scaffold(
       body: IndexedStack(index: _index, children: _pages),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.handshake_outlined), label: 'Contracts'),
-          NavigationDestination(icon: Icon(Icons.timeline), label: 'Timeline'),
-          NavigationDestination(icon: Icon(Icons.savings_outlined), label: 'Vault'),
-        ],
+      bottomNavigationBar: DecoratedBox(
+        decoration: BoxDecoration(border: Border(top: BorderSide(color: outline))),
+        child: NavigationBar(
+          selectedIndex: _index,
+          onDestinationSelected: (i) => setState(() => _index = i),
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.handshake_outlined),
+              selectedIcon: Icon(Icons.handshake),
+              label: 'Contracts',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.receipt_long_outlined),
+              selectedIcon: Icon(Icons.receipt_long),
+              label: 'Timeline',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.payments_outlined),
+              selectedIcon: Icon(Icons.payments),
+              label: 'Finance',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.flag_outlined),
+              selectedIcon: Icon(Icons.flag),
+              label: 'Goals',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.edit_note_outlined),
+              selectedIcon: Icon(Icons.edit_note),
+              label: 'Journal',
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-/// ContractsPage owns its own Scaffold/AppBar (it needs app-bar actions);
-/// the other tabs don't, so this wraps them consistently.
+/// ContractsPage and the new module pages own their own Scaffold/AppBar
+/// (several need app-bar actions); Timeline doesn't, so this wraps it
+/// consistently with the others.
 class _ScaffoldedPage extends StatelessWidget {
   final String title;
   final Widget child;

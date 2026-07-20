@@ -50,6 +50,16 @@ dependencies:
   intl: ^0.20.2
   rxdart: ^0.28.0
 
+  # Design system
+  google_fonts: ^6.2.1
+
+dependency_overrides:
+  # path_provider_android 2.3.x switched to a jni/jni_flutter-based implementation
+  # whose Gradle script uses legacy `apply plugin:` syntax incompatible with this
+  # project's declarative Gradle plugin setup. Pin to the last MethodChannel-based
+  # release to avoid the "Plugin with id 'com.android.library' not found" build error.
+  path_provider_android: 2.2.17
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

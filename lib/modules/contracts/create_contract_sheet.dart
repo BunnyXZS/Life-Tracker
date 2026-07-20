@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../core/database/app_database.dart';
 import '../../core/providers.dart';
+import '../../core/theme/spacing.dart';
 
 const _uuid = Uuid();
 
@@ -67,28 +68,45 @@ class _CreateContractSheetState extends ConsumerState<_CreateContractSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(
-        left: 16,
-        right: 16,
-        top: 16,
-        bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+    final scheme = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      child: SingleChildScrollView(
-        child: Form(
-          key: _formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text('New Contract', style: Theme.of(context).textTheme.titleLarge),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _titleCtrl,
-                decoration: const InputDecoration(labelText: 'Contract title'),
-                validator: _required,
-              ),
-              const SizedBox(height: 12),
-              SegmentedButton<ContractType>(
+      child: Padding(
+        padding: EdgeInsets.only(
+          left: Spacing.lg,
+          right: Spacing.lg,
+          top: Spacing.sm,
+          bottom: MediaQuery.of(context).viewInsets.bottom + Spacing.lg,
+        ),
+        child: SingleChildScrollView(
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: Container(
+                    width: 36,
+                    height: 4,
+                    margin: const EdgeInsets.only(bottom: Spacing.lg),
+                    decoration: BoxDecoration(
+                      color: scheme.outline,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                Text('New Contract', style: Theme.of(context).textTheme.titleLarge),
+                const SizedBox(height: Spacing.lg),
+                TextFormField(
+                  controller: _titleCtrl,
+                  decoration: const InputDecoration(labelText: 'Contract title'),
+                  validator: _required,
+                ),
+                const SizedBox(height: Spacing.md),
+                SegmentedButton<ContractType>(
                 segments: const [
                   ButtonSegment(value: ContractType.habitBound, label: Text('Frequency')),
                   ButtonSegment(value: ContractType.abstinence, label: Text('Abstinence')),
@@ -152,9 +170,9 @@ class _CreateContractSheetState extends ConsumerState<_CreateContractSheet> {
                 ),
                 validator: _requiredInt,
               ),
-              const SizedBox(height: 20),
-              Text('Reward', style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 8),
+              const SizedBox(height: Spacing.xl),
+              _SectionLabel(icon: Icons.card_giftcard, label: 'Reward'),
+              const SizedBox(height: Spacing.sm),
               TextFormField(
                 controller: _rewardDescCtrl,
                 decoration: const InputDecoration(labelText: 'Description (optional)'),
@@ -165,9 +183,9 @@ class _CreateContractSheetState extends ConsumerState<_CreateContractSheet> {
                 keyboardType: TextInputType.number,
                 decoration: const InputDecoration(labelText: 'Amount, NPR (optional)'),
               ),
-              const SizedBox(height: 20),
-              Text('Penalty', style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 8),
+              const SizedBox(height: Spacing.xl),
+              _SectionLabel(icon: Icons.lock_outline, label: 'Penalty'),
+              const SizedBox(height: Spacing.sm),
               TextFormField(
                 controller: _penaltyDescCtrl,
                 decoration: const InputDecoration(labelText: 'Description (optional)'),
@@ -178,9 +196,9 @@ class _CreateContractSheetState extends ConsumerState<_CreateContractSheet> {
                 keyboardType: TextInputType.number,
                 decoration: const InputDecoration(labelText: 'Amount to lock, NPR (optional)'),
               ),
-              const SizedBox(height: 20),
-              Text('Recovery (on breach)', style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 8),
+              const SizedBox(height: Spacing.xl),
+              _SectionLabel(icon: Icons.restart_alt, label: 'Recovery (on breach)'),
+              const SizedBox(height: Spacing.sm),
               TextFormField(
                 controller: _recoveryDescCtrl,
                 decoration: const InputDecoration(labelText: 'Description'),
@@ -214,7 +232,8 @@ class _CreateContractSheetState extends ConsumerState<_CreateContractSheet> {
                     : const Text('Create Contract'),
               ),
               const SizedBox(height: 8),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -308,6 +327,31 @@ class _CreateContractSheetState extends ConsumerState<_CreateContractSheet> {
     } finally {
       if (mounted) setState(() => _saving = false);
     }
+  }
+}
+
+class _SectionLabel extends StatelessWidget {
+  final IconData icon;
+  final String label;
+
+  const _SectionLabel({required this.icon, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Row(
+      children: [
+        Icon(icon, size: 16, color: scheme.onSurfaceVariant),
+        const SizedBox(width: Spacing.sm),
+        Text(
+          label.toUpperCase(),
+          style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                color: scheme.onSurfaceVariant,
+                letterSpacing: 1.0,
+              ),
+        ),
+      ],
+    );
   }
 }
 

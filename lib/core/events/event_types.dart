@@ -22,4 +22,13 @@ class EventTypes {
 
   static const vaultLocked = 'vault.locked';
   static const vaultUnlocked = 'vault.unlocked';
+
+  static const expenseCreated = 'expense.created';
+  static const incomeCreated = 'income.created';
+
+  static const goalCreated = 'goal.created';
+  static const goalProgressUpdated = 'goal.progress_updated';
+  static const goalAchieved = 'goal.achieved';
+
+  static const journalEntryCreated = 'journal.entry_created';
 }
