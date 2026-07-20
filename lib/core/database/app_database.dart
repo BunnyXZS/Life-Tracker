@@ -7,6 +7,8 @@ import 'package:path_provider/path_provider.dart';
 
 import 'tables.dart';
 
+export 'tables.dart';
+
 part 'app_database.g.dart';
 
 /// The single local source of truth for LifeOS (§6, §13 offline-first).
@@ -21,6 +23,10 @@ part 'app_database.g.dart';
     VaultAccounts,
     LedgerEntries,
     TimelineEntries,
+    Habits,
+    HabitLogs,
+    Rewards,
+    Penalties,
   ],
 )
 class AppDatabase extends _$AppDatabase {

@@ -121,6 +121,59 @@ class LedgerEntries extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// A recurring commitment's cadence definition (§5). May be linked to a
+/// Contract's evaluation terms via the habitId embedded in that Contract's
+/// frequencyJson/targetJson.
+class Habits extends Table {
+  TextColumn get id => text()();
+  TextColumn get title => text()();
+  TextColumn get cadenceJson => text()();
+  TextColumn get contractId => text().nullable()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+enum HabitLogStatus { completed, skipped, missed }
+
+class HabitLogs extends Table {
+  TextColumn get id => text()();
+  TextColumn get habitId => text().references(Habits, #id)();
+  DateTimeColumn get timestamp => dateTime()();
+  TextColumn get status => textEnum<HabitLogStatus>()();
+  TextColumn get note => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+enum RewardValueType { monetary, experiential }
+
+/// Unlocked when its owning Contract is fulfilled (§9).
+class Rewards extends Table {
+  TextColumn get id => text()();
+  TextColumn get description => text()();
+  TextColumn get valueType => textEnum<RewardValueType>()();
+  IntColumn get valueAmountMinorUnits => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+enum PenaltyUnit { currency, privilege }
+
+/// Triggered when its owning Contract breaches (§9).
+class Penalties extends Table {
+  TextColumn get id => text()();
+  TextColumn get description => text()();
+  TextColumn get unit => textEnum<PenaltyUnit>()();
+  IntColumn get amountMinorUnits => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 /// Rebuildable read-model projection of Events for the Life Timeline (§11).
 class TimelineEntries extends Table {
   TextColumn get id => text()();
